@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ThisPlayTouchShim: optional on-screen touch controls -->
+<style>.tp-pill{position:fixed;top:12px;left:12px;z-index:2147483647;font:600 13px/1 system-ui,sans-serif;color:#fff;background:rgba(20,16,31,.72);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 14px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}.tp-pad{position:fixed;left:0;right:0;bottom:0;z-index:2147483647;display:flex;justify-content:space-between;align-items:flex-end;padding:14px 16px calc(14px + env(safe-area-inset-bottom));pointer-events:none}.tp-btn{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;width:58px;height:58px;border-radius:14px;background:rgba(20,16,31,.55);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;margin:2px}.tp-btn:active{background:rgba(20,16,31,.9)}.tp-stick{pointer-events:auto;touch-action:none;position:relative;width:118px;height:118px;border-radius:50%;background:rgba(20,16,31,.5);border:2px solid rgba(255,255,255,.30);}.tp-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 3px 12px rgba(0,0,0,.45);transition:transform .1s ease-out}.tp-ab .tp-btn{width:64px;height:64px;font-weight:700;font-size:22px}</style>
+<script>(function(){var coarse=(window.matchMedia&&matchMedia('(pointer: coarse)').matches)||('ontouchstart'in window);if(!coarse)return;var gameTouch=false,watch=function(w){var o=w.addEventListener.bind(w);w.addEventListener=function(t,f,x){if(t==='touchstart'||t==='touchmove')gameTouch=true;return o(t,f,x);};};function fire(type,key,code){window.dispatchEvent(new KeyboardEvent(type,{key:key,code:code,bubbles:true,cancelable:true}));}function press(keys,on){for(var i=0;i<keys.length;i++)fire(on?'keydown':'keyup',keys[i][0],keys[i][1]);}var K={up:[['ArrowUp','ArrowUp'],['w','KeyW']],down:[['ArrowDown','ArrowDown'],['s','KeyS']],left:[['ArrowLeft','ArrowLeft'],['a','KeyA']],right:[['ArrowRight','ArrowRight'],['d','KeyD']],A:[[' ','Space']],B:[['Enter','Enter']]};function btn(label,key,cls){var b=document.createElement('div');b.className='tp-btn'+(cls?' '+cls:'');b.textContent=label;var on=false;b.addEventListener('touchstart',function(e){e.preventDefault();if(!on){on=true;press(K[key],true);}},false);var off=function(e){e.preventDefault();if(on){on=false;press(K[key],false);}};b.addEventListener('touchend',off,false);b.addEventListener('touchcancel',off,false);b.addEventListener('mousedown',function(e){e.preventDefault();if(!on){on=true;press(K[key],true);}});window.addEventListener('mouseup',function(){if(on){on=false;press(K[key],false);}});return b;}var pill=document.createElement('div');pill.className='tp-pill';pill.textContent='🎮 Touch controls';var pad=document.createElement('div');pad.className='tp-pad';pad.style.display='none';var stick=document.createElement('div');stick.className='tp-stick';var knob=document.createElement('div');knob.className='tp-knob';stick.appendChild(knob);pad.appendChild(stick);var held={up:false,down:false,left:false,right:false};var API=window.ThisPlayTouch={x:0,y:0,active:false};function setDir(d,on){if(held[d]===on)return;held[d]=on;press(K[d],on);}function apply(nx,ny){API.x=nx;API.y=ny;var len=Math.sqrt(nx*nx+ny*ny);if(len<0.18){setDir('up',false);setDir('down',false);setDir('left',false);setDir('right',false);return;}setDir('up',ny<-0.3);setDir('down',ny>0.3);setDir('left',nx<-0.3);setDir('right',nx>0.3);}function place(t){var r=stick.getBoundingClientRect();var cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width/2-26;var dx=t.clientX-cx,dy=t.clientY-cy;var len=Math.sqrt(dx*dx+dy*dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}knob.style.transform='translate('+dx+'px,'+dy+'px)';apply(dx/max,dy/max);}var sid=null;stick.addEventListener('touchstart',function(e){e.preventDefault();var t=e.changedTouches[0];sid=t.identifier;API.active=true;place(t);},{passive:false});window.addEventListener('touchmove',function(e){if(sid===null)return;for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier===sid){e.preventDefault();place(t);break;}}},{passive:false});function endStick(e){for(var i=0;i<e.changedTouches.length;i++){if(e.changedTouches[i].identifier===sid){sid=null;API.active=false;knob.style.transform='translate(0,0)';apply(0,0);break;}}}window.addEventListener('touchend',endStick);window.addEventListener('touchcancel',endStick);/* Only NOW start watching for the game's OWN window-level touch listeners
+     (ours are already registered); if it registers any, the pad retracts. */watch(window);watch(document);var ab=document.createElement('div');ab.className='tp-ab';ab.appendChild(btn('A','A'));ab.appendChild(btn('B','B'));pad.appendChild(ab);var visible=false;function show(v){visible=v;pad.style.display=v?'flex':'none';pill.textContent=v?'Hide touch pad':'🎮 Touch controls';}pill.addEventListener('touchstart',function(e){e.preventDefault();show(!visible);},{passive:false});pill.addEventListener('click',function(){show(!visible);});setInterval(function(){if(visible&&gameTouch)show(false);},1000);function boot(){document.body.appendChild(pill);document.body.appendChild(pad);}if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);})();</script>
+
+<!-- ThisPlayCompatShim: stop keyboard scrolling inside the game frame -->
+<script>(function(){var B={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,' ':1};window.addEventListener('keydown',function(e){if(B[e.key]&&!e.defaultPrevented)e.preventDefault();},true);})();</script>
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Neon Duel — Air Hockey &amp; Pong PvP</title>
+<style>
+  :root {
+    --bg: #090d16;
+    --panel: rgba(11, 17, 30, 0.86);
+    --panel-border: rgba(0, 240, 255, 0.25);
+    --cyan: #00f0ff;
+    --cyan-dim: rgba(0, 240, 255, 0.16);
+    --magenta: #ff2bd6;
+    --magenta-dim: rgba(255, 43, 214, 0.16);
+    --amber: #ffb84d;
+    --emerald: #39ff9f;
+    --text: #e8f4ff;
+    --muted: #8aa2be;
+    --hud-h: 54px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    user-select: none;
+    touch-action: none;
+  }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  /* Top HUD Bar */
+  #hud {
+    flex: 0 0 auto;
+    min-height: var(--hud-h);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    padding: 8px 14px;
+    background: linear-gradient(180deg, rgba(13, 20, 36, 0.96) 0%, rgba(9, 13, 22, 0.92) 100%);
+    border-bottom: 1px solid rgba(0, 240, 255, 0.22);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    z-index: 20;
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand {
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: linear-gradient(90deg, var(--cyan), #ffffff 50%, var(--magenta));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 18px rgba(0, 240, 255, 0.25);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: min(56vw, 390px);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+  }
+
+  .status-badge.offline .status-dot {
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+  }
+
+  .status-badge.connecting .status-dot {
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  .status-badge.connected .status-dot {
+    background: var(--emerald);
+    box-shadow: 0 0 10px var(--emerald);
+  }
+
+  .status-badge.error .status-dot {
+    background: #ff4d6d;
+    box-shadow: 0 0 10px #ff4d6d;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .room-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #roomInput {
+    width: 112px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    border: 1px solid rgba(0, 240, 255, 0.28);
+    background: rgba(5, 8, 16, 0.9);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  #roomInput:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+  }
+
+  .hud-btn {
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid rgba(0, 240, 255, 0.45);
+    background: rgba(0, 240, 255, 0.12);
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+  }
+
+  .hud-btn:hover {
+    background: rgba(0, 240, 255, 0.24);
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+  }
+
+  .hud-btn:active {
+    transform: translateY(1px);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 31px;
+    height: 31px;
+    padding: 0;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(0, 240, 255, 0.4);
+  }
+
+  .icon-btn.muted {
+    color: #ff6b8b;
+    border-color: rgba(255, 77, 109, 0.4);
+  }
+
+  /* Canvas Arena */
+  #stage {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, #0e1628 0%, #090d16 70%, #05070d 100%);
+  }
+
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+
+  /* Overlays */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(5, 8, 16, 0.62);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 15;
+    transition: opacity 0.2s ease;
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 440px;
+    padding: 30px 28px 26px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(14, 22, 40, 0.94) 0%, rgba(9, 13, 24, 0.96) 100%);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.65),
+      0 0 36px rgba(0, 240, 255, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    text-align: center;
+  }
+
+  .card.magenta-accent {
+    border-color: rgba(255, 43, 214, 0.42);
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.65),
+      0 0 36px rgba(255, 43, 214, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .card-kicker {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: rgba(0, 240, 255, 0.12);
+    border: 1px solid rgba(0, 240, 255, 0.28);
+  }
+
+  .card-title {
+    font-size: clamp(28px, 6vw, 40px);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.05;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, var(--cyan), #ffffff 50%, var(--magenta));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .card-title.cyan {
+    background: none;
+    color: var(--cyan);
+    text-shadow: 0 0 24px rgba(0, 240, 255, 0.55);
+  }
+
+  .card-title.magenta {
+    background: none;
+    color: var(--magenta);
+    text-shadow: 0 0 24px rgba(255, 43, 214, 0.55);
+  }
+
+  .card-sub {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .score-summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin: 14px 0 22px;
+    font-size: 40px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .score-summary .p1 {
+    color: var(--cyan);
+    text-shadow: 0 0 20px rgba(0, 240, 255, 0.55);
+  }
+
+  .score-summary .sep {
+    font-size: 24px;
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .score-summary .p2 {
+    color: var(--magenta);
+    text-shadow: 0 0 20px rgba(255, 43, 214, 0.55);
+  }
+
+  .controls-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 22px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .key-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .key-chip b {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 170px;
+    padding: 13px 28px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 240, 255, 0.65);
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.28) 0%, rgba(255, 43, 214, 0.28) 100%);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 0 26px rgba(0, 240, 255, 0.28);
+    transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 34px rgba(0, 240, 255, 0.45), 0 0 22px rgba(255, 43, 214, 0.28);
+    filter: brightness(1.12);
+  }
+
+  .btn-primary:active {
+    transform: translateY(1px);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+    padding: 13px 20px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.13);
+  }
+
+  .spinner {
+    width: 38px;
+    height: 38px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    border: 3px solid rgba(0, 240, 255, 0.18);
+    border-top-color: var(--cyan);
+    border-right-color: var(--magenta);
+    animation: spin 0.9s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .toast {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(14, 22, 40, 0.94);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    color: var(--text);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 30;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 640px) {
+    #hud {
+      padding: 6px 10px;
+      gap: 6px 8px;
+    }
+    .brand {
+      font-size: 13px;
+    }
+    .status-badge {
+      font-size: 11px;
+      padding: 4px 8px;
+      max-width: 100%;
+    }
+    #roomInput {
+      width: 92px;
+      padding: 5px 7px;
+    }
+    .hud-btn {
+      padding: 5px 9px;
+      font-size: 11px;
+    }
+    .card {
+      padding: 22px 18px 20px;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="hud-left">
+      <span class="brand">NEON DUEL</span>
+      <div id="statusBadge" class="status-badge offline" title="Connection Status">
+        <span class="status-dot"></span>
+        <span id="statusText">Offline / Single Player</span>
+      </div>
+    </div>
+    <div class="hud-right">
+      <form id="roomForm" class="room-form" autocomplete="off">
+        <input id="roomInput" type="text" maxlength="16" value="arena-1" placeholder="Room code" aria-label="Room Code" />
+        <button id="joinBtn" class="hud-btn" type="submit">Join Room</button>
+      </form>
+      <button id="pauseHudBtn" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <rect x="3" y="2.5" width="3.6" height="11" rx="1"></rect>
+          <rect x="9.4" y="2.5" width="3.6" height="11" rx="1"></rect>
+        </svg>
+      </button>
+      <button id="muteBtn" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">
+        <svg id="muteIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Start Overlay -->
+    <div id="startOverlay" class="overlay">
+      <div class="card">
+        <div id="modeKicker" class="card-kicker">Solo vs Neon AI</div>
+        <h1 class="card-title">Neon Duel</h1>
+        <p id="startSub" class="card-sub">Fast-paced air hockey meets neon pong. First to 7 points claims the arena.</p>
+        <div class="controls-grid">
+          <span class="key-chip"><b>W / S</b> or <b>↑ / ↓</b> Move</span>
+          <span class="key-chip"><b>Drag</b> Mouse / Touch</span>
+          <span class="key-chip"><b>P</b> Pause</span>
+        </div>
+        <button id="startBtn" class="btn-primary" type="button">Play Match</button>
+      </div>
+    </div>
+
+    <!-- Waiting for Opponent Overlay -->
+    <div id="waitingOverlay" class="overlay hidden">
+      <div class="card">
+        <div class="spinner"></div>
+        <div id="waitRoomKicker" class="card-kicker">Room arena-1</div>
+        <h2 class="card-title" style="font-size:26px;">Waiting for opponent...</h2>
+        <p id="waitSub" class="card-sub">Share your room code with a rival to launch the duel automatically when both players join.</p>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pauseOverlay" class="overlay hidden">
+      <div class="card">
+        <div class="card-kicker">Match Paused</div>
+        <h2 class="card-title" style="font-size:32px;">Paused</h2>
+        <p class="card-sub">Press <b>P</b> or click resume to jump back into the rally.</p>
+        <div>
+          <button id="resumeBtn" class="btn-primary" type="button">Resume</button>
+          <button id="pauseRestartBtn" class="btn-secondary" type="button">Restart</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameOverOverlay" class="overlay hidden">
+      <div id="gameOverCard" class="card">
+        <div class="card-kicker">First to 7</div>
+        <h2 id="winnerTitle" class="card-title cyan">Player 1 Wins!</h2>
+        <p id="winnerSub" class="card-sub">Clean neon domination.</p>
+        <div class="score-summary">
+          <span id="finalP1" class="p1">7</span>
+          <span class="sep">—</span>
+          <span id="finalP2" class="p2">3</span>
+        </div>
+        <button id="playAgainBtn" class="btn-primary" type="button">Play Again</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Cover-capture hook for ThisPlay Studio
+  window.addEventListener("message", function (e) {
+    if (e.data && e.data.type === "thisplay:capture") {
+      var c = document.querySelector("canvas");
+      if (c && c.toDataURL) {
+        window.parent.postMessage({
+          type: "thisplay:capture",
+          dataUrl: c.toDataURL("image/jpeg", 0.85)
+        }, "*");
+      }
+    }
+  });
+
+  // --- Virtual Arena Dimensions ---
+  var WORLD_W = 1000;
+  var WORLD_H = 600;
+  var PADDLE_W = 16;
+  var PADDLE_H = 108;
+  var PADDLE_MARGIN = 46;
+  var PADDLE_SPEED = 620;
+  var PUCK_R = 12;
+  var WIN_SCORE = 7;
+  var BASE_PUCK_SPEED = 470;
+  var MAX_PUCK_SPEED = 940;
+  var SPEED_INC_PER_HIT = 34;
+
+  // Colors
+  var COL_BG = "#090d16";
+  var COL_CYAN = "#00f0ff";
+  var COL_MAGENTA = "#ff2bd6";
+  var COL_WHITE = "#f4fbff";
+
+  // DOM References
+  var canvas = document.getElementById("gameCanvas");
+  var ctx = canvas.getContext("2d");
+  var stage = document.getElementById("stage");
+
+  var statusBadge = document.getElementById("statusBadge");
+  var statusText = document.getElementById("statusText");
+  var roomForm = document.getElementById("roomForm");
+  var roomInput = document.getElementById("roomInput");
+  var pauseHudBtn = document.getElementById("pauseHudBtn");
+  var muteBtn = document.getElementById("muteBtn");
+  var muteIcon = document.getElementById("muteIcon");
+
+  var startOverlay = document.getElementById("startOverlay");
+  var modeKicker = document.getElementById("modeKicker");
+  var startSub = document.getElementById("startSub");
+  var startBtn = document.getElementById("startBtn");
+
+  var waitingOverlay = document.getElementById("waitingOverlay");
+  var waitRoomKicker = document.getElementById("waitRoomKicker");
+  var waitSub = document.getElementById("waitSub");
+
+  var pauseOverlay = document.getElementById("pauseOverlay");
+  var resumeBtn = document.getElementById("resumeBtn");
+  var pauseRestartBtn = document.getElementById("pauseRestartBtn");
+
+  var gameOverOverlay = document.getElementById("gameOverOverlay");
+  var gameOverCard = document.getElementById("gameOverCard");
+  var winnerTitle = document.getElementById("winnerTitle");
+  var winnerSub = document.getElementById("winnerSub");
+  var finalP1 = document.getElementById("finalP1");
+  var finalP2 = document.getElementById("finalP2");
+  var playAgainBtn = document.getElementById("playAgainBtn");
+
+  var toastEl = document.getElementById("toast");
+  var toastTimer = 0;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("show");
+    }, 2600);
+  }
+
+  // --- Web Audio API Synthesizer ---
+  var audioCtx = null;
+  var muted = false;
+
+  function unlockAudio() {
+    if (muted) return;
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        audioCtx = new AC();
+      }
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(function () {});
+    }
+  }
+
+  function updateMuteIcon() {
+    muteBtn.classList.toggle("muted", muted);
+    if (muted) {
+      muteIcon.innerHTML =
+        '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>' +
+        '<line x1="23" y1="9" x2="17" y2="15"></line>' +
+        '<line x1="17" y1="9" x2="23" y2="15"></line>';
+    } else {
+      muteIcon.innerHTML =
+        '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>' +
+        '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>' +
+        '<path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+    }
+  }
+
+  function playTone(freqStart, freqEnd, duration, type, volume, delay) {
+    if (muted || !audioCtx || audioCtx.state !== "running") return;
+    var now = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = type || "triangle";
+    osc.frequency.setValueAtTime(freqStart, now);
+    if (freqEnd !== freqStart) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume || 0.14, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function sfxPaddle(speedRatio) {
+    var base = 260 + speedRatio * 240;
+    playTone(base, base * 1.45, 0.085, "triangle", 0.18, 0);
+    playTone(base * 2.1, base * 1.1, 0.045, "sine", 0.08, 0);
+  }
+
+  function sfxWall() {
+    playTone(190, 120, 0.06, "square", 0.075, 0);
+  }
+
+  function sfxGoal(isP1Scored) {
+    if (isP1Scored) {
+      playTone(330, 330, 0.12, "sawtooth", 0.1, 0);
+      playTone(440, 440, 0.14, "sawtooth", 0.1, 0.08);
+      playTone(660, 580, 0.34, "triangle", 0.16, 0.16);
+    } else {
+      playTone(280, 240, 0.12, "sawtooth", 0.1, 0);
+      playTone(220, 180, 0.14, "sawtooth", 0.1, 0.08);
+      playTone(160, 95, 0.36, "triangle", 0.16, 0.16);
+    }
+    playTone(110, 45, 0.3, "sine", 0.2, 0);
+  }
+
+  function sfxWin() {
+    var notes = [523.25, 659.25, 783.99, 1046.5];
+    for (var i = 0; i < notes.length; i++) {
+      playTone(notes[i], notes[i] * 1.01, 0.28, "triangle", 0.14, i * 0.09);
+    }
+  }
+
+  function sfxServe() {
+    playTone(440, 660, 0.1, "sine", 0.09, 0);
+  }
+
+  muteBtn.addEventListener("click", function () {
+    muted = !muted;
+    if (!muted) unlockAudio();
+    updateMuteIcon();
+  });
+
+  // Unlock audio on first gesture anywhere
+  window.addEventListener("pointerdown", unlockAudio, { passive: true });
+  window.addEventListener("keydown", unlockAudio, { passive: true });
+
+  // --- Viewport Scaling & Transform ---
+  var viewScale = 1;
+  var viewOffsetX = 0;
+  var viewOffsetY = 0;
+
+  function resizeCanvas() {
+    var rect = stage.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var cssW = Math.max(1, Math.floor(rect.width));
+    var cssH = Math.max(1, Math.floor(rect.height));
+
+    canvas.width = Math.floor(cssW * dpr);
+    canvas.height = Math.floor(cssH * dpr);
+    canvas.style.width = cssW + "px";
+    canvas.style.height = cssH + "px";
+
+    var pad = 14;
+    var scaleX = (cssW - pad * 2) / WORLD_W;
+    var scaleY = (cssH - pad * 2) / WORLD_H;
+    viewScale = Math.max(0.1, Math.min(scaleX, scaleY));
+    viewOffsetX = (cssW - WORLD_W * viewScale) * 0.5;
+    viewOffsetY = (cssH - WORLD_H * viewScale) * 0.5;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function clientToWorldY(clientY) {
+    var rect = canvas.getBoundingClientRect();
+    var localY = clientY - rect.top;
+    return (localY - viewOffsetY) / viewScale;
+  }
+
+  // --- Networking & Room State ---
+  var pvpEnabled = Boolean(window.__PVP_SERVER__);
+  var socket = null;
+  var mySlot = 1; // 1 = P1 Left, 2 = P2 Right, 0 = Spectator
+  var currentRoom = "arena-1";
+  var roomCount = 0;
+  var isConnected = false;
+
+  // Network timing & interpolation
+  var lastStateEmit = 0;
+  var STATE_EMIT_INTERVAL = 1000 / 30; // ~30 Hz
+  var lastInputEmit = 0;
+  var lastSentP2Y = WORLD_H * 0.5;
+
+  var remoteState = {
+    active: false,
+    p1Y: WORLD_H * 0.5,
+    puckX: WORLD_W * 0.5,
+    puckY: WORLD_H * 0.5,
+    puckVx: 0,
+    puckVy: 0,
+    score1: 0,
+    score2: 0,
+    receivedAt: 0
+  };
+  var remoteP2Y = WORLD_H * 0.5;
+
+  // --- Game State ---
+  // mode: "attract" (background live demo behind start overlay), "playing", "waiting", "paused", "gameover"
+  var gamePhase = "attract";
+  var prevPhaseBeforePause = "playing";
+
+  var state = {
+    p1Y: WORLD_H * 0.5,
+    p2Y: WORLD_H * 0.5,
+    p1PrevY: WORLD_H * 0.5,
+    p2PrevY: WORLD_H * 0.5,
+    puckX: WORLD_W * 0.5,
+    puckY: WORLD_H * 0.5,
+    puckVx: 0,
+    puckVy: 0,
+    score1: 0,
+    score2: 0,
+    lastHitter: 0, // 0 = neutral, 1 = cyan, 2 = magenta
+    serveTimer: 0,
+    serveDir: 1,
+    hitCount: 0
+  };
+
+  var winnerSlot = 0;
+  var shakeTime = 0;
+  var shakeMag = 0;
+  var flashBanner = "";
+  var flashBannerColor = COL_CYAN;
+  var flashBannerTimer = 0;
+  var goalFlashLeft = 0;
+  var goalFlashRight = 0;
+
+  var trail = [];
+  var particles = [];
+  var rings = [];
+
+  // AI tuning
+  var aiAimOffset = 0;
+  var aiOffsetTimer = 0;
+
+  // Input state
+  var keys = { up: false, down: false };
+  var pointerActive = false;
+  var pointerWorldY = WORLD_H * 0.5;
+
+  function setStatus(kind, text) {
+    statusBadge.className = "status-badge " + kind;
+    statusText.textContent = text;
+  }
+
+  function roleLabel(slot) {
+    if (slot === 1) return "Player 1";
+    if (slot === 2) return "Player 2";
+    return "Spectator";
+  }
+
+  function updateConnectedStatus() {
+    if (!pvpEnabled) {
+      setStatus("offline", "Offline / Single Player");
+      return;
+    }
+    if (!isConnected) {
+      setStatus("connecting", "Connecting...");
+      return;
+    }
+    setStatus("connected", "Connected: Room " + currentRoom + " (" + roleLabel(mySlot) + ")");
+  }
+
+  function clampPaddleY(y) {
+    var half = PADDLE_H * 0.5;
+    if (y < half + 10) return half + 10;
+    if (y > WORLD_H - half - 10) return WORLD_H - half - 10;
+    return y;
+  }
+
+  // --- Effects Helpers ---
+  function addShake(magnitude, duration) {
+    shakeMag = Math.max(shakeMag, magnitude);
+    shakeTime = Math.max(shakeTime, duration);
+  }
+
+  function spawnSparks(x, y, color, count, speedMin, speedMax, baseAngle, spread) {
+    for (var i = 0; i < count; i++) {
+      var angle = baseAngle !== undefined
+        ? baseAngle + (Math.random() - 0.5) * spread
+        : Math.random() * Math.PI * 2;
+      var spd = speedMin + Math.random() * (speedMax - speedMin);
+      particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd,
+        life: 0,
+        maxLife: 0.24 + Math.random() * 0.34,
+        size: 2 + Math.random() * 3.5,
+        color: color
+      });
+    }
+    if (particles.length > 260) {
+      particles.splice(0, particles.length - 260);
+    }
+  }
+
+  function spawnRing(x, y, color, startR, endR, duration) {
+    rings.push({
+      x: x,
+      y: y,
+      color: color,
+      r: startR,
+      endR: endR,
+      life: 0,
+      maxLife: duration
+    });
+  }
+
+  function triggerGoalEffect(scorerSlot, impactX, impactY) {
+    var col = scorerSlot === 1 ? COL_CYAN : COL_MAGENTA;
+    spawnSparks(impactX, impactY, col, 38, 120, 560, scorerSlot === 1 ? Math.PI : 0, Math.PI * 0.9);
+    spawnRing(impactX, impactY, col, 14, 165, 0.55);
+    addShake(11, 0.32);
+    if (scorerSlot === 1) {
+      goalFlashRight = 1;
+      flashBanner = "POINT P1!";
+      flashBannerColor = COL_CYAN;
+    } else {
+      goalFlashLeft = 1;
+      flashBanner = "POINT P2!";
+      flashBannerColor = COL_MAGENTA;
+    }
+    flashBannerTimer = 0.85;
+    if (gamePhase === "playing") {
+      sfxGoal(scorerSlot === 1);
+    }
+  }
+
+  // --- Match Control ---
+  function prepareServe(dir, delaySeconds) {
+    state.puckX = WORLD_W * 0.5;
+    state.puckY = WORLD_H * 0.5;
+    state.puckVx = 0;
+    state.puckVy = 0;
+    state.lastHitter = 0;
+    state.hitCount = 0;
+    state.serveDir = dir;
+    state.serveTimer = delaySeconds;
+    trail.length = 0;
+  }
+
+  function launchServe() {
+    var angle = (Math.random() - 0.5) * 0.72; // within ~+-20 deg
+    state.puckVx = Math.cos(angle) * BASE_PUCK_SPEED * state.serveDir;
+    state.puckVy = Math.sin(angle) * BASE_PUCK_SPEED;
+    spawnRing(state.puckX, state.puckY, COL_WHITE, 8, 52, 0.28);
+    if (gamePhase === "playing") {
+      sfxServe();
+    }
+  }
+
+  function resetMatch(startImmediately) {
+    state.score1 = 0;
+    state.score2 = 0;
+    state.p1Y = WORLD_H * 0.5;
+    state.p2Y = WORLD_H * 0.5;
+    state.p1PrevY = state.p1Y;
+    state.p2PrevY = state.p2Y;
+    remoteP2Y = WORLD_H * 0.5;
+    remoteState.score1 = 0;
+    remoteState.score2 = 0;
+    remoteState.puckX = WORLD_W * 0.5;
+    remoteState.puckY = WORLD_H * 0.5;
+    remoteState.puckVx = 0;
+    remoteState.puckVy = 0;
+    winnerSlot = 0;
+    particles.length = 0;
+    rings.length = 0;
+    flashBannerTimer = 0;
+
+    var dir = Math.random() < 0.5 ? -1 : 1;
+    prepareServe(dir, startImmediately ? 0.55 : 0.75);
+
+    if (startImmediately) {
+      gamePhase = "playing";
+      syncOverlays();
+    }
+
+    if (pvpEnabled && isConnected && mySlot === 1) {
+      emitStateSnapshot(true);
+    }
+  }
+
+  function showWinner(slot) {
+    winnerSlot = slot;
+    gamePhase = "gameover";
+    finalP1.textContent = String(state.score1);
+    finalP2.textContent = String(state.score2);
+
+    if (slot === 1) {
+      winnerTitle.textContent = (!pvpEnabled ? "You Win!" : (mySlot === 1 ? "Victory!" : "Player 1 Wins!"));
+      winnerTitle.className = "card-title cyan";
+      gameOverCard.className = "card";
+      winnerSub.textContent = !pvpEnabled
+        ? "You outplayed the Neon AI."
+        : (mySlot === 1 ? "Cyan dominates the arena!" : "Player 1 claimed the match.");
+    } else {
+      winnerTitle.textContent = (!pvpEnabled ? "Neon AI Wins" : (mySlot === 2 ? "Victory!" : "Player 2 Wins!"));
+      winnerTitle.className = "card-title magenta";
+      gameOverCard.className = "card magenta-accent";
+      winnerSub.textContent = !pvpEnabled
+        ? "Ready for a rematch?"
+        : (mySlot === 2 ? "Magenta dominates the arena!" : "Player 2 claimed the match.");
+    }
+    sfxWin();
+    syncOverlays();
+  }
+
+  function syncOverlays() {
+    startOverlay.classList.toggle("hidden", gamePhase !== "start");
+    waitingOverlay.classList.toggle("hidden", gamePhase !== "waiting");
+    pauseOverlay.classList.toggle("hidden", gamePhase !== "paused");
+    gameOverOverlay.classList.toggle("hidden", gamePhase !== "gameover");
+  }
+
+  function togglePause() {
+    if (gamePhase === "playing") {
+      prevPhaseBeforePause = "playing";
+      gamePhase = "paused";
+      syncOverlays();
+    } else if (gamePhase === "paused") {
+      gamePhase = prevPhaseBeforePause || "playing";
+      syncOverlays();
+    }
+  }
+
+  // --- UI Event Wiring ---
+  startBtn.addEventListener("click", function () {
+    unlockAudio();
+    if (pvpEnabled && isConnected && roomCount < 2 && mySlot !== 0) {
+      gamePhase = "waiting";
+      waitRoomKicker.textContent = "Room " + currentRoom;
+      syncOverlays();
+      return;
+    }
+    resetMatch(true);
+  });
+
+  resumeBtn.addEventListener("click", function () {
+    unlockAudio();
+    if (gamePhase === "paused") {
+      gamePhase = "playing";
+      syncOverlays();
+    }
+  });
+
+  pauseHudBtn.addEventListener("click", function () {
+    unlockAudio();
+    togglePause();
+  });
+
+  pauseRestartBtn.addEventListener("click", function () {
+    unlockAudio();
+    if (pvpEnabled && isConnected && mySlot === 2) {
+      showToast("Host (Player 1) controls match resets.");
+      gamePhase = "playing";
+      syncOverlays();
+      return;
+    }
+    resetMatch(true);
+  });
+
+  playAgainBtn.addEventListener("click", function () {
+    unlockAudio();
+    if (pvpEnabled && isConnected) {
+      if (mySlot === 1) {
+        resetMatch(true);
+      } else if (mySlot === 2) {
+        // Send rematch signal on input channel as well as local wait feedback
+        socket.emit("input", { p2Y: state.p2Y, rematch: true });
+        showToast("Rematch requested — resetting with Player 1...");
+        // Wait for host state reset
+        gamePhase = "playing";
+        syncOverlays();
+      } else {
+        gamePhase = "playing";
+        syncOverlays();
+      }
+      return;
+    }
+    resetMatch(true);
+  });
+
+  roomForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    unlockAudio();
+    var code = (roomInput.value || "arena-1").trim().replace(/\s+/g, "-").slice(0, 16);
+    if (!code) code = "arena-1";
+    roomInput.value = code;
+
+    if (!pvpEnabled) {
+      showToast("No PvP server configured (Single Player AI active).");
+      return;
+    }
+    if (!socket || !isConnected) {
+      showToast("Still connecting to PvP server...");
+      return;
+    }
+    currentRoom = code;
+    socket.emit("join", { room: currentRoom, name: "Player" });
+    setStatus("connecting", "Joining Room " + currentRoom + "...");
+    roomInput.blur();
+  });
+
+  // Keyboard Controls
+  window.addEventListener("keydown", function (e) {
+    if (document.activeElement === roomInput) return;
+    var k = e.key;
+    if (k === "ArrowUp" || k === "w" || k === "W") {
+      keys.up = true;
+      pointerActive = false;
+      e.preventDefault();
+    } else if (k === "ArrowDown" || k === "s" || k === "S") {
+      keys.down = true;
+      pointerActive = false;
+      e.preventDefault();
+    } else if (k === "p" || k === "P") {
+      e.preventDefault();
+      togglePause();
+    } else if ((k === "Enter" || k === " ") && gamePhase === "start") {
+      e.preventDefault();
+      startBtn.click();
+    } else if ((k === "Enter" || k === " ") && gamePhase === "gameover") {
+      e.preventDefault();
+      playAgainBtn.click();
+    }
+  });
+
+  window.addEventListener("keyup", function (e) {
+    var k = e.key;
+    if (k === "ArrowUp" || k === "w" || k === "W") {
+      keys.up = false;
+    } else if (k === "ArrowDown" || k === "s" || k === "S") {
+      keys.down = false;
+    }
+  });
+
+  // Mouse / Touch Drag Controls
+  var isPointerDown = false;
+  canvas.addEventListener("pointerdown", function (e) {
+    isPointerDown = true;
+    pointerActive = true;
+    pointerWorldY = clientToWorldY(e.clientY);
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (!isPointerDown && e.pointerType === "mouse") {
+      // Allow smooth hover tracking when actively playing? Drag feels cleaner and prevents accidental jumps.
+      return;
+    }
+    if (isPointerDown) {
+      pointerActive = true;
+      pointerWorldY = clientToWorldY(e.clientY);
+    }
+  });
+  window.addEventListener("pointerup", function () {
+    isPointerDown = false;
+  });
+  window.addEventListener("pointercancel", function () {
+    isPointerDown = false;
+  });
+
+  // --- PvP Socket.IO Setup ---
+  function emitStateSnapshot(force) {
+    if (!socket || !isConnected || mySlot !== 1) return;
+    var now = performance.now();
+    if (!force && now - lastStateEmit < STATE_EMIT_INTERVAL) return;
+    lastStateEmit = now;
+    socket.emit("state", {
+      p1Y: Math.round(state.p1Y * 10) / 10,
+      puckX: Math.round(state.puckX * 10) / 10,
+      puckY: Math.round(state.puckY * 10) / 10,
+      puckVx: Math.round(state.puckVx * 10) / 10,
+      puckVy: Math.round(state.puckVy * 10) / 10,
+      score1: state.score1,
+      score2: state.score2
+    });
+  }
+
+  function emitP2Input() {
+    if (!socket || !isConnected || mySlot !== 2) return;
+    var now = performance.now();
+    if (now - lastInputEmit < 16) return;
+    if (Math.abs(state.p2Y - lastSentP2Y) < 0.8) return;
+    lastInputEmit = now;
+    lastSentP2Y = state.p2Y;
+    socket.emit("input", { p2Y: Math.round(state.p2Y * 10) / 10 });
+  }
+
+  function initSocketClient() {
+    if (typeof window.io !== "function") {
+      setStatus("error", "Socket.IO unavailable — Single Player");
+      pvpEnabled = false;
+      return;
+    }
+
+    setStatus("connecting", "Connecting...");
+    socket = window.io(window.__PVP_SERVER__, {
+      transports: ["websocket", "polling"]
+    });
+
+    socket.on("connect", function () {
+      isConnected = true;
+      currentRoom = (roomInput.value || "arena-1").trim() || "arena-1";
+      socket.emit("join", { room: currentRoom, name: "Player" });
+      setStatus("connecting", "Joining Room " + currentRoom + "...");
+    });
+
+    socket.on("disconnect", function () {
+      isConnected = false;
+      setStatus("connecting", "Reconnecting...");
+    });
+
+    socket.on("connect_error", function () {
+      isConnected = false;
+      setStatus("error", "PvP Server Unreachable");
+    });
+
+    socket.on("joined", function (payload) {
+      payload = payload || {};
+      mySlot = typeof payload.player === "number" ? payload.player : 0;
+      roomCount = typeof payload.count === "number" ? payload.count : 1;
+      if (payload.room) {
+        currentRoom = payload.room;
+        roomInput.value = currentRoom;
+      }
+      updateConnectedStatus();
+      modeKicker.textContent = "Online PvP · " + roleLabel(mySlot);
+      startSub.textContent = mySlot === 1
+        ? "You control the Cyan (Left) paddle. Host physics authority active."
+        : mySlot === 2
+          ? "You control the Magenta (Right) paddle. First to 7 wins!"
+          : "Spectating live room " + currentRoom + ".";
+
+      waitRoomKicker.textContent = "Room " + currentRoom;
+      if (roomCount >= 2 || mySlot === 0) {
+        resetMatch(true);
+      } else {
+        waitSub.textContent = "You are " + roleLabel(mySlot) + ". Waiting for a second player to join room \"" + currentRoom + "\".";
+        gamePhase = "waiting";
+        syncOverlays();
+      }
+    });
+
+    socket.on("peer-joined", function (payload) {
+      if (payload && typeof payload.count === "number") {
+        roomCount = payload.count;
+      } else {
+        roomCount = Math.max(2, roomCount + 1);
+      }
+      updateConnectedStatus();
+      if (roomCount >= 2) {
+        showToast("Opponent joined! Match starting...");
+        resetMatch(true);
+      }
+    });
+
+    socket.on("room-state", function (payload) {
+      if (!payload) return;
+      if (typeof payload.count === "number") {
+        roomCount = payload.count;
+      }
+      if (payload.room) {
+        currentRoom = payload.room;
+        roomInput.value = currentRoom;
+      }
+      updateConnectedStatus();
+      if (roomCount >= 2 && (gamePhase === "waiting" || gamePhase === "start")) {
+        resetMatch(true);
+      }
+    });
+
+    socket.on("peer-left", function () {
+      roomCount = Math.max(1, roomCount - 1);
+      if (mySlot === 1 || mySlot === 2) {
+        waitRoomKicker.textContent = "Room " + currentRoom;
+        waitSub.textContent = "Opponent disconnected. Match paused until a rival joins.";
+        gamePhase = "waiting";
+        syncOverlays();
+        showToast("Opponent left the room.");
+      }
+    });
+
+    // Player 1 listens for Player 2 paddle updates
+    socket.on("input", function (payload) {
+      if (!payload) return;
+      if (mySlot === 1) {
+        if (typeof payload.p2Y === "number" && isFinite(payload.p2Y)) {
+          remoteP2Y = clampPaddleY(payload.p2Y);
+        }
+        if (payload.rematch && gamePhase === "gameover") {
+          resetMatch(true);
+          showToast("Rematch accepted!");
+        }
+      }
+    });
+
+    // Player 2 and Spectators receive authoritative state from Player 1
+    socket.on("state", function (payload) {
+      if (!payload || mySlot === 1) return;
+
+      var prevVx = remoteState.puckVx;
+      var prevVy = remoteState.puckVy;
+      var prevS1 = state.score1;
+      var prevS2 = state.score2;
+
+      var newS1 = typeof payload.score1 === "number" ? payload.score1 : state.score1;
+      var newS2 = typeof payload.score2 === "number" ? payload.score2 : state.score2;
+      var newPuckX = typeof payload.puckX === "number" ? payload.puckX : state.puckX;
+      var newPuckY = typeof payload.puckY === "number" ? payload.puckY : state.puckY;
+      var newVx = typeof payload.puckVx === "number" ? payload.puckVx : 0;
+      var newVy = typeof payload.puckVy === "number" ? payload.puckVy : 0;
+
+      // Jump detection (serve reset)
+      var jumpDist = Math.hypot(newPuckX - state.puckX, newPuckY - state.puckY);
+      if (!remoteState.active || jumpDist > 160) {
+        state.puckX = newPuckX;
+        state.puckY = newPuckY;
+        trail.length = 0;
+      }
+
+      // If rematch started (scores reset back to 0)
+      if ((newS1 === 0 && newS2 === 0) && gamePhase === "gameover") {
+        winnerSlot = 0;
+        gamePhase = "playing";
+        syncOverlays();
+      }
+
+      remoteState.active = true;
+      remoteState.p1Y = typeof payload.p1Y === "number" ? clampPaddleY(payload.p1Y) : state.p1Y;
+      remoteState.puckX = newPuckX;
+      remoteState.puckY = newPuckY;
+      remoteState.puckVx = newVx;
+      remoteState.puckVy = newVy;
+      remoteState.score1 = newS1;
+      remoteState.score2 = newS2;
+      remoteState.receivedAt = performance.now();
+
+      // Trigger juicy bounce feedback on velocity flips
+      if (gamePhase === "playing") {
+        if (prevVx !== 0 && newVx !== 0 && Math.sign(prevVx) !== Math.sign(newVx)) {
+          var hitCol = newVx > 0 ? COL_CYAN : COL_MAGENTA;
+          var hitAngle = newVx > 0 ? 0 : Math.PI;
+          spawnSparks(newPuckX, newPuckY, hitCol, 16, 110, 390, hitAngle, Math.PI * 0.65);
+          spawnRing(newPuckX, newPuckY, hitCol, 10, 56, 0.25);
+          addShake(4.5, 0.12);
+          sfxPaddle(Math.min(1, Math.hypot(newVx, newVy) / MAX_PUCK_SPEED));
+          state.lastHitter = newVx > 0 ? 1 : 2;
+        } else if (prevVy !== 0 && newVy !== 0 && Math.sign(prevVy) !== Math.sign(newVy)) {
+          var wCol = state.lastHitter === 2 ? COL_MAGENTA : COL_CYAN;
+          spawnSparks(newPuckX, newPuckY, wCol, 8, 70, 220, newVy > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, Math.PI * 0.8);
+          sfxWall();
+        }
+      }
+
+      // Sync scores & goal VFX
+      if (newS1 !== prevS1 || newS2 !== prevS2) {
+        if (newS1 > prevS1 && gamePhase === "playing") {
+          triggerGoalEffect(1, WORLD_W - 10, state.puckY);
+        } else if (newS2 > prevS2 && gamePhase === "playing") {
+          triggerGoalEffect(2, 10, state.puckY);
+        }
+        state.score1 = newS1;
+        state.score2 = newS2;
+      }
+
+      // Win condition sync for guest/spectator
+      if (gamePhase === "playing" && (state.score1 >= WIN_SCORE || state.score2 >= WIN_SCORE)) {
+        showWinner(state.score1 >= WIN_SCORE ? 1 : 2);
+      }
+
+      if (mySlot === 0 && typeof payload.p2Y === "number") {
+        remoteP2Y = clampPaddleY(payload.p2Y);
+      }
+    });
+  }
+
+  function loadSocketIOLibraryAndConnect() {
+    setStatus("connecting", "Loading PvP Client...");
+    modeKicker.textContent = "Online PvP Arena";
+    var script = document.createElement("script");
+    script.src = "https://cdn.socket.io/4.7.5/socket.io.min.js";
+    script.async = true;
+    script.onload = function () {
+      initSocketClient();
+    };
+    script.onerror = function () {
+      pvpEnabled = false;
+      setStatus("offline", "Offline / Single Player");
+      modeKicker.textContent = "Solo vs Neon AI";
+      showToast("Could not load Socket.IO CDN — switched to AI mode.");
+    };
+    document.head.appendChild(script);
+  }
+
+  // --- Physics Simulation (Authoritative for P1 & Offline / Attract) ---
+  function movePaddleByLocalInput(currentY, dt) {
+    var nextY = currentY;
+    var dir = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+    if (dir !== 0) {
+      nextY += dir * PADDLE_SPEED * dt;
+    } else if (pointerActive) {
+      var diff = pointerWorldY - currentY;
+      var maxMove = PADDLE_SPEED * 1.45 * dt;
+      if (Math.abs(diff) <= maxMove) {
+        nextY = pointerWorldY;
+      } else {
+        nextY += Math.sign(diff) * maxMove;
+      }
+    }
+    return clampPaddleY(nextY);
+  }
+
+  function updateAIPaddle(currentY, targetSideIsLeft, dt) {
+    aiOffsetTimer -= dt;
+    if (aiOffsetTimer <= 0) {
+      aiOffsetTimer = 0.55 + Math.random() * 0.7;
+      aiAimOffset = (Math.random() - 0.5) * PADDLE_H * 0.62;
+    }
+
+    var headingTowardAI = targetSideIsLeft ? state.puckVx < 0 : state.puckVx > 0;
+    var desiredY = WORLD_H * 0.5;
+    if (headingTowardAI) {
+      desiredY = state.puckY + aiAimOffset;
+    } else {
+      desiredY = WORLD_H * 0.5 + (state.puckY - WORLD_H * 0.5) * 0.3;
+    }
+
+    var aiSpeed = gamePhase === "start" ? 410 : 395 + Math.min(state.score1, 6) * 14;
+    var diff = desiredY - currentY;
+    var maxStep = aiSpeed * dt;
+    var nextY = currentY + (Math.abs(diff) <= maxStep ? diff : Math.sign(diff) * maxStep);
+    return clampPaddleY(nextY);
+  }
+
+  function collidePuckWithPaddle(paddleX, paddleY, paddleVelY, isLeft) {
+    var halfW = PADDLE_W * 0.5;
+    var halfH = PADDLE_H * 0.5;
+
+    var closestX = Math.max(paddleX - halfW, Math.min(state.puckX, paddleX + halfW));
+    var closestY = Math.max(paddleY - halfH, Math.min(state.puckY, paddleY + halfH));
+
+    var dx = state.puckX - closestX;
+    var dy = state.puckY - closestY;
+    var distSq = dx * dx + dy * dy;
+
+    if (distSq > PUCK_R * PUCK_R) return false;
+
+    // Only bounce off the front/edge if moving toward the paddle
+    if (isLeft && state.puckVx >= 0) return false;
+    if (!isLeft && state.puckVx <= 0) return false;
+
+    // Push puck cleanly outside paddle face
+    if (isLeft) {
+      state.puckX = paddleX + halfW + PUCK_R + 0.5;
+    } else {
+      state.puckX = paddleX - halfW - PUCK_R - 0.5;
+    }
+
+    var relY = (state.puckY - paddleY) / halfH;
+    relY = Math.max(-1, Math.min(1, relY));
+
+    state.hitCount += 1;
+    var curSpeed = Math.hypot(state.puckVx, state.puckVy);
+    var targetSpeed = Math.min(MAX_PUCK_SPEED, Math.max(BASE_PUCK_SPEED, curSpeed) + SPEED_INC_PER_HIT);
+
+    // Angle up to ~56 degrees + slight paddle velocity spin transfer
+    var maxAngle = 0.96;
+    var bounceAngle = relY * maxAngle + (paddleVelY / PADDLE_SPEED) * 0.14;
+    bounceAngle = Math.max(-1.05, Math.min(1.05, bounceAngle));
+
+    var dirX = isLeft ? 1 : -1;
+    state.puckVx = Math.cos(bounceAngle) * targetSpeed * dirX;
+    state.puckVy = Math.sin(bounceAngle) * targetSpeed;
+
+    state.lastHitter = isLeft ? 1 : 2;
+    var col = isLeft ? COL_CYAN : COL_MAGENTA;
+    spawnSparks(
+      isLeft ? paddleX + halfW : paddleX - halfW,
+      state.puckY,
+      col,
+      18,
+      120,
+      440,
+      isLeft ? 0 : Math.PI,
+      Math.PI * 0.72
+    );
+    spawnRing(state.puckX, state.puckY, col, 10, 56, 0.25);
+
+    if (gamePhase === "playing") {
+      addShake(3.8 + (targetSpeed / MAX_PUCK_SPEED) * 3.2, 0.11);
+      sfxPaddle((targetSpeed - BASE_PUCK_SPEED) / (MAX_PUCK_SPEED - BASE_PUCK_SPEED));
+    }
+    return true;
+  }
+
+  function stepSimulation(dt) {
+    state.p1PrevY = state.p1Y;
+    state.p2PrevY = state.p2Y;
+
+    // Update paddles based on role / mode
+    if (gamePhase === "start") {
+      state.p1Y = updateAIPaddle(state.p1Y, true, dt);
+      state.p2Y = updateAIPaddle(state.p2Y, false, dt);
+    } else if (gamePhase === "playing") {
+      if (!pvpEnabled) {
+        state.p1Y = movePaddleByLocalInput(state.p1Y, dt);
+        state.p2Y = updateAIPaddle(state.p2Y, false, dt);
+      } else if (mySlot === 1) {
+        state.p1Y = movePaddleByLocalInput(state.p1Y, dt);
+        // Smoothly track P2 input from guest
+        state.p2Y += (remoteP2Y - state.p2Y) * Math.min(1, dt * 24);
+      } else if (mySlot === 2) {
+        state.p2Y = movePaddleByLocalInput(state.p2Y, dt);
+        emitP2Input();
+        // Smoothly interpolate P1 and puck from authoritative host state
+        if (remoteState.active) {
+          state.p1Y += (remoteState.p1Y - state.p1Y) * Math.min(1, dt * 18);
+          var age = Math.min(0.08, (performance.now() - remoteState.receivedAt) * 0.001);
+          var predX = Math.max(PUCK_R, Math.min(WORLD_W - PUCK_R, remoteState.puckX + remoteState.puckVx * age));
+          var predY = Math.max(PUCK_R, Math.min(WORLD_H - PUCK_R, remoteState.puckY + remoteState.puckVy * age));
+          var blend = Math.min(1, dt * 22);
+          state.puckX += (predX - state.puckX) * blend;
+          state.puckY += (predY - state.puckY) * blend;
+          state.puckVx = remoteState.puckVx;
+          state.puckVy = remoteState.puckVy;
+        }
+        return;
+      } else {
+        // Spectator
+        if (remoteState.active) {
+          state.p1Y += (remoteState.p1Y - state.p1Y) * Math.min(1, dt * 18);
+          var sAge = Math.min(0.08, (performance.now() - remoteState.receivedAt) * 0.001);
+          var sPredX = Math.max(PUCK_R, Math.min(WORLD_W - PUCK_R, remoteState.puckX + remoteState.puckVx * sAge));
+          var sPredY = Math.max(PUCK_R, Math.min(WORLD_H - PUCK_R, remoteState.puckY + remoteState.puckVy * sAge));
+          var sBlend = Math.min(1, dt * 20);
+          state.puckX += (sPredX - state.puckX) * sBlend;
+          state.puckY += (sPredY - state.puckY) * sBlend;
+          state.puckVx = remoteState.puckVx;
+          state.puckVy = remoteState.puckVy;
+        }
+        return;
+      }
+    } else {
+      return;
+    }
+
+    var p1VelY = dt > 0 ? (state.p1Y - state.p1PrevY) / dt : 0;
+    var p2VelY = dt > 0 ? (state.p2Y - state.p2PrevY) / dt : 0;
+
+    // Serve delay timer
+    if (state.serveTimer > 0) {
+      state.serveTimer -= dt;
+      if (state.serveTimer <= 0) {
+        state.serveTimer = 0;
+        launchServe();
+      }
+      if (pvpEnabled && isConnected && mySlot === 1 && gamePhase === "playing") {
+        emitStateSnapshot(false);
+      }
+      return;
+    }
+
+    // Sub-step puck movement to eliminate tunneling at high speeds
+    var steps = 3;
+    var subDt = dt / steps;
+    for (var s = 0; s < steps; s++) {
+      state.puckX += state.puckVx * subDt;
+      state.puckY += state.puckVy * subDt;
+
+      // Top & bottom neon rail bounce
+      if (state.puckY - PUCK_R < 10) {
+        state.puckY = 10 + PUCK_R;
+        state.puckVy = Math.abs(state.puckVy);
+        var tc = state.lastHitter === 2 ? COL_MAGENTA : COL_CYAN;
+        spawnSparks(state.puckX, 10, tc, 7, 70, 220, Math.PI * 0.5, Math.PI * 0.8);
+        if (gamePhase === "playing") {
+          sfxWall();
+          addShake(2.2, 0.06);
+        }
+      } else if (state.puckY + PUCK_R > WORLD_H - 10) {
+        state.puckY = WORLD_H - 10 - PUCK_R;
+        state.puckVy = -Math.abs(state.puckVy);
+        var bc = state.lastHitter === 2 ? COL_MAGENTA : COL_CYAN;
+        spawnSparks(state.puckX, WORLD_H - 10, bc, 7, 70, 220, -Math.PI * 0.5, Math.PI * 0.8);
+        if (gamePhase === "playing") {
+          sfxWall();
+          addShake(2.2, 0.06);
+        }
+      }
+
+      // Paddle collisions
+      collidePuckWithPaddle(PADDLE_MARGIN, state.p1Y, p1VelY, true);
+      collidePuckWithPaddle(WORLD_W - PADDLE_MARGIN, state.p2Y, p2VelY, false);
+
+      // Goal checks
+      if (state.puckX < -PUCK_R * 0.35) {
+        if (gamePhase === "playing") {
+          state.score2 += 1;
+          triggerGoalEffect(2, 10, state.puckY);
+          if (state.score2 >= WIN_SCORE) {
+            showWinner(2);
+            if (pvpEnabled && isConnected && mySlot === 1) emitStateSnapshot(true);
+            return;
+          }
+        }
+        prepareServe(1, 0.85);
+        if (pvpEnabled && isConnected && mySlot === 1) emitStateSnapshot(true);
+        return;
+      } else if (state.puckX > WORLD_W + PUCK_R * 0.35) {
+        if (gamePhase === "playing") {
+          state.score1 += 1;
+          triggerGoalEffect(1, WORLD_W - 10, state.puckY);
+          if (state.score1 >= WIN_SCORE) {
+            showWinner(1);
+            if (pvpEnabled && isConnected && mySlot === 1) emitStateSnapshot(true);
+            return;
+          }
+        }
+        prepareServe(-1, 0.85);
+        if (pvpEnabled && isConnected && mySlot === 1) emitStateSnapshot(true);
+        return;
+      }
+    }
+
+    if (pvpEnabled && isConnected && mySlot === 1 && gamePhase === "playing") {
+      emitStateSnapshot(false);
+    }
+  }
+
+  function updateEffects(dt) {
+    // Puck trail
+    if (Math.hypot(state.puckVx, state.puckVy) > 20 || gamePhase === "playing") {
+      trail.push({
+        x: state.puckX,
+        y: state.puckY,
+        color: state.lastHitter === 1 ? COL_CYAN : state.lastHitter === 2 ? COL_MAGENTA : COL_WHITE
+      });
+      if (trail.length > 16) trail.shift();
+    } else if (trail.length > 0) {
+      trail.shift();
+    }
+
+    // Particles
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.94;
+      p.vy *= 0.94;
+    }
+
+    // Rings
+    for (var j = rings.length - 1; j >= 0; j--) {
+      var r = rings[j];
+      r.life += dt;
+      if (r.life >= r.maxLife) {
+        rings.splice(j, 1);
+      }
+    }
+
+    if (shakeTime > 0) {
+      shakeTime = Math.max(0, shakeTime - dt);
+      if (shakeTime === 0) shakeMag = 0;
+    }
+    if (flashBannerTimer > 0) {
+      flashBannerTimer = Math.max(0, flashBannerTimer - dt);
+    }
+    if (goalFlashLeft > 0) goalFlashLeft = Math.max(0, goalFlashLeft - dt * 2.4);
+    if (goalFlashRight > 0) goalFlashRight = Math.max(0, goalFlashRight - dt * 2.4);
+  }
+
+  // --- Rendering ---
+  function drawRoundedRect(x, y, w, h, r) {
+    var rad = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function render() {
+    var cssW = stage.clientWidth;
+    var cssH = stage.clientHeight;
+
+    // Clear full viewport
+    ctx.fillStyle = COL_BG;
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    // Subtle ambient court backdrop glow
+    var bgGrad = ctx.createRadialGradient(
+      cssW * 0.5, cssH * 0.5, 20,
+      cssW * 0.5, cssH * 0.5, Math.max(cssW, cssH) * 0.65
+    );
+    bgGrad.addColorStop(0, "rgba(18, 29, 54, 0.6)");
+    bgGrad.addColorStop(0.55, "rgba(9, 13, 22, 0.92)");
+    bgGrad.addColorStop(1, "rgba(4, 6, 12, 1)");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    ctx.save();
+
+    // Apply micro screen shake
+    var sx = 0;
+    var sy = 0;
+    if (shakeTime > 0) {
+      var intensity = shakeMag * (shakeTime > 0.05 ? 1 : shakeTime / 0.05);
+      sx = (Math.random() - 0.5) * 2 * intensity;
+      sy = (Math.random() - 0.5) * 2 * intensity;
+    }
+
+    ctx.translate(viewOffsetX + sx, viewOffsetY + sy);
+    ctx.scale(viewScale, viewScale);
+
+    // Arena Floor
+    var floorGrad = ctx.createLinearGradient(0, 0, WORLD_W, 0);
+    floorGrad.addColorStop(0, "rgba(0, 240, 255, 0.07)");
+    floorGrad.addColorStop(0.18, "rgba(9, 14, 26, 0.95)");
+    floorGrad.addColorStop(0.5, "rgba(12, 19, 34, 0.98)");
+    floorGrad.addColorStop(0.82, "rgba(9, 14, 26, 0.95)");
+    floorGrad.addColorStop(1, "rgba(255, 43, 214, 0.07)");
+    drawRoundedRect(0, 0, WORLD_W, WORLD_H, 16);
+    ctx.fillStyle = floorGrad;
+    ctx.fill();
+
+    // Subtle air-hockey court grid
+    ctx.save();
+    drawRoundedRect(0, 0, WORLD_W, WORLD_H, 16);
+    ctx.clip();
+
+    ctx.strokeStyle = "rgba(120, 180, 255, 0.045)";
+    ctx.lineWidth = 1;
+    var gx;
+    for (gx = 50; gx < WORLD_W; gx += 50) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, WORLD_H);
+      ctx.stroke();
+    }
+    var gy;
+    for (gy = 50; gy < WORLD_H; gy += 50) {
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(WORLD_W, gy);
+      ctx.stroke();
+    }
+
+    // Goal zone flash gradients
+    if (goalFlashLeft > 0) {
+      var lfg = ctx.createLinearGradient(0, 0, 240, 0);
+      lfg.addColorStop(0, "rgba(255, 43, 214, " + (goalFlashLeft * 0.45) + ")");
+      lfg.addColorStop(1, "rgba(255, 43, 214, 0)");
+      ctx.fillStyle = lfg;
+      ctx.fillRect(0, 0, 240, WORLD_H);
+    }
+    if (goalFlashRight > 0) {
+      var rfg = ctx.createLinearGradient(WORLD_W, 0, WORLD_W - 240, 0);
+      rfg.addColorStop(0, "rgba(0, 240, 255, " + (goalFlashRight * 0.45) + ")");
+      rfg.addColorStop(1, "rgba(0, 240, 255, 0)");
+      ctx.fillStyle = rfg;
+      ctx.fillRect(WORLD_W - 240, 0, 240, WORLD_H);
+    }
+
+    // Goal Creases
+    ctx.strokeStyle = "rgba(0, 240, 255, 0.24)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, WORLD_H * 0.5, 118, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 43, 214, 0.24)";
+    ctx.beginPath();
+    ctx.arc(WORLD_W, WORLD_H * 0.5, 118, Math.PI * 0.5, Math.PI * 1.5);
+    ctx.stroke();
+
+    // Center Dashed Line & Circle
+    ctx.strokeStyle = "rgba(200, 230, 255, 0.2)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([12, 14]);
+    ctx.beginPath();
+    ctx.moveTo(WORLD_W * 0.5, 18);
+    ctx.lineTo(WORLD_W * 0.5, WORLD_H - 18);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = "rgba(0, 240, 255, 0.22)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(WORLD_W * 0.5, WORLD_H * 0.5, 76, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 43, 214, 0.16)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(WORLD_W * 0.5, WORLD_H * 0.5, 16, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Big Arcade Court Scoreboard
+    if (gamePhase !== "start") {
+      ctx.font = "900 108px ui-sans-serif, system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      ctx.fillStyle = "rgba(0, 240, 255, 0.22)";
+      ctx.fillText(String(state.score1), WORLD_W * 0.5 - 145, 96);
+
+      ctx.fillStyle = "rgba(255, 43, 214, 0.22)";
+      ctx.fillText(String(state.score2), WORLD_W * 0.5 + 145, 96);
+
+      ctx.font = "700 14px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillStyle = "rgba(0, 240, 255, 0.52)";
+      ctx.fillText(pvpEnabled && mySlot === 1 ? "YOU · P1" : "P1", WORLD_W * 0.5 - 145, 36);
+
+      ctx.fillStyle = "rgba(255, 43, 214, 0.52)";
+      ctx.fillText(
+        !pvpEnabled ? "NEON AI" : (mySlot === 2 ? "YOU · P2" : "P2"),
+        WORLD_W * 0.5 + 145,
+        36
+      );
+    }
+
+    ctx.restore();
+
+    // Top & Bottom Glowing Rail Borders
+    ctx.lineWidth = 4;
+    ctx.shadowBlur = 14;
+
+    ctx.strokeStyle = "rgba(0, 240, 255, 0.65)";
+    ctx.shadowColor = COL_CYAN;
+    ctx.beginPath();
+    ctx.moveTo(14, 8);
+    ctx.lineTo(WORLD_W * 0.5, 8);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(14, WORLD_H - 8);
+    ctx.lineTo(WORLD_W * 0.5, WORLD_H - 8);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 43, 214, 0.65)";
+    ctx.shadowColor = COL_MAGENTA;
+    ctx.beginPath();
+    ctx.moveTo(WORLD_W * 0.5, 8);
+    ctx.lineTo(WORLD_W - 14, 8);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(WORLD_W * 0.5, WORLD_H - 8);
+    ctx.lineTo(WORLD_W - 14, WORLD_H - 8);
+    ctx.stroke();
+
+    // Left & Right Glowing Goal Edges
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(0, 240, 255, 0.4)";
+    ctx.shadowColor = COL_CYAN;
+    ctx.beginPath();
+    ctx.moveTo(4, 16);
+    ctx.lineTo(4, WORLD_H - 16);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 43, 214, 0.4)";
+    ctx.shadowColor = COL_MAGENTA;
+    ctx.beginPath();
+    ctx.moveTo(WORLD_W - 4, 16);
+    ctx.lineTo(WORLD_W - 4, WORLD_H - 16);
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+
+    // Expanding Shockwave Rings
+    for (var rIdx = 0; rIdx < rings.length; rIdx++) {
+      var rg = rings[rIdx];
+      var rt = rg.life / rg.maxLife;
+      var curR = rg.r + (rg.endR - rg.r) * (1 - Math.pow(1 - rt, 3));
+      ctx.strokeStyle = rg.color;
+      ctx.globalAlpha = Math.max(0, 1 - rt) * 0.72;
+      ctx.lineWidth = 3 * (1 - rt) + 0.8;
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, curR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // Puck Motion Trail
+    for (var tIdx = 0; tIdx < trail.length; tIdx++) {
+      var tr = trail[tIdx];
+      var frac = (tIdx + 1) / trail.length;
+      ctx.fillStyle = tr.color;
+      ctx.globalAlpha = frac * 0.34;
+      ctx.beginPath();
+      ctx.arc(tr.x, tr.y, PUCK_R * (0.28 + frac * 0.65), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Player 1 Paddle (Cyan)
+    drawPaddle(PADDLE_MARGIN, state.p1Y, COL_CYAN, "#c8fdff");
+
+    // Player 2 Paddle (Magenta)
+    drawPaddle(WORLD_W - PADDLE_MARGIN, state.p2Y, COL_MAGENTA, "#ffd1f5");
+
+    // Puck
+    var puckGlow = state.lastHitter === 1 ? COL_CYAN : state.lastHitter === 2 ? COL_MAGENTA : "#a6e9ff";
+    if (state.serveTimer > 0) {
+      var pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.018);
+      ctx.strokeStyle = puckGlow;
+      ctx.globalAlpha = 0.35 + pulse * 0.4;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(state.puckX, state.puckY, PUCK_R + 10 + pulse * 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.save();
+    ctx.shadowColor = puckGlow;
+    ctx.shadowBlur = 24;
+    ctx.fillStyle = puckGlow;
+    ctx.beginPath();
+    ctx.arc(state.puckX, state.puckY, PUCK_R, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = COL_WHITE;
+    ctx.beginPath();
+    ctx.arc(state.puckX, state.puckY, PUCK_R * 0.62, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Sparks
+    for (var pIdx = 0; pIdx < particles.length; pIdx++) {
+      var sp = particles[pIdx];
+      var pf = 1 - sp.life / sp.maxLife;
+      ctx.fillStyle = sp.color;
+      ctx.globalAlpha = Math.max(0, pf);
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.size * (0.4 + pf * 0.6), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Goal / Point Flash Banner
+    if (flashBannerTimer > 0 && gamePhase === "playing") {
+      var bt = Math.min(1, flashBannerTimer / 0.25);
+      ctx.save();
+      ctx.globalAlpha = bt;
+      ctx.font = "900 44px ui-sans-serif, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = flashBannerColor;
+      ctx.shadowBlur = 26;
+      ctx.fillStyle = flashBannerColor;
+      ctx.fillText(flashBanner, WORLD_W * 0.5, WORLD_H * 0.5 - 88);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawPaddle(x, y, glowColor, coreColor) {
+    var left = x - PADDLE_W * 0.5;
+    var top = y - PADDLE_H * 0.5;
+    ctx.save();
+    // Outer neon bloom
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = 24;
+    ctx.fillStyle = glowColor;
+    drawRoundedRect(left, top, PADDLE_W, PADDLE_H, 8);
+    ctx.fill();
+
+    // Bright inner core
+    ctx.shadowBlur = 6;
+    ctx.fillStyle = coreColor;
+    drawRoundedRect(left + 3.5, top + 6, PADDLE_W - 7, PADDLE_H - 12, 4);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // --- Main Game Loop ---
+  var lastTime = performance.now();
+
+  function frame(now) {
+    var dt = (now - lastTime) * 0.001;
+    lastTime = now;
+    if (dt > 0.05) dt = 0.05; // clamp tab-switch spikes
+
+    if (gamePhase === "playing" || gamePhase === "start") {
+      stepSimulation(dt);
+    }
+    updateEffects(dt);
+    render();
+
+    requestAnimationFrame(frame);
+  }
+
+  // --- Bootstrap ---
+  gamePhase = "start";
+  syncOverlays();
+  prepareServe(Math.random() < 0.5 ? -1 : 1, 0.25);
+
+  if (pvpEnabled) {
+    loadSocketIOLibraryAndConnect();
+  } else {
+    setStatus("offline", "Offline / Single Player");
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
