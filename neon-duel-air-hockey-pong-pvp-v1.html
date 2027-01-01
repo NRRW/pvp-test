@@ -494,6 +494,11 @@
       padding: 22px 18px 20px;
     }
   }
+  .menu-actions { display: flex; flex-direction: column; gap: 10px; margin: 18px 0 6px; }
+  .menu-join { display: flex; gap: 8px; }
+  .menu-join input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid #333a4a; background: #0b0f1a; color: #e8f4ff; font: inherit; }
+  .created-room { margin: 2px 0 0; font-weight: 700; color: #00f0ff; }
+  .created-room.hidden { display: none; }
 </style>
 </head>
 <body>
@@ -530,18 +535,26 @@
   <main id="stage">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Start Overlay -->
+    <!-- Main Menu -->
     <div id="startOverlay" class="overlay">
       <div class="card">
-        <div id="modeKicker" class="card-kicker">Solo vs Neon AI</div>
+        <div id="modeKicker" class="card-kicker">Main Menu</div>
         <h1 class="card-title">Neon Duel</h1>
         <p id="startSub" class="card-sub">Fast-paced air hockey meets neon pong. First to 7 points claims the arena.</p>
+        <div class="menu-actions">
+          <button id="soloBtn" class="btn-primary" type="button">Play Solo vs AI</button>
+          <button id="createBtn" class="btn-primary" type="button">Create PvP Room</button>
+          <form id="menuJoinForm" class="menu-join" autocomplete="off">
+            <input id="menuRoomInput" type="text" maxlength="16" placeholder="Room code (e.g. duel-1234)" aria-label="Room code" />
+            <button id="menuJoinBtn" class="btn-primary" type="submit">Join Room</button>
+          </form>
+          <p id="createdRoom" class="created-room hidden"></p>
+        </div>
         <div class="controls-grid">
           <span class="key-chip"><b>W / S</b> or <b>↑ / ↓</b> Move</span>
           <span class="key-chip"><b>Drag</b> Mouse / Touch</span>
           <span class="key-chip"><b>P</b> Pause</span>
         </div>
-        <button id="startBtn" class="btn-primary" type="button">Play Match</button>
       </div>
     </div>
 
@@ -639,7 +652,12 @@
   var startOverlay = document.getElementById("startOverlay");
   var modeKicker = document.getElementById("modeKicker");
   var startSub = document.getElementById("startSub");
-  var startBtn = document.getElementById("startBtn");
+  var soloBtn = document.getElementById("soloBtn");
+  var createBtn = document.getElementById("createBtn");
+  var menuJoinForm = document.getElementById("menuJoinForm");
+  var menuRoomInput = document.getElementById("menuRoomInput");
+  var menuJoinBtn = document.getElementById("menuJoinBtn");
+  var createdRoom = document.getElementById("createdRoom");
 
   var waitingOverlay = document.getElementById("waitingOverlay");
   var waitRoomKicker = document.getElementById("waitRoomKicker");
@@ -828,6 +846,7 @@
     return sanitizeRoomCode(code) || ("arena-" + Math.random().toString(36).slice(2, 6));
   }
   var currentRoom = initialRoom();
+  var pendingJoin = null; // room code queued until the socket connects
   roomInput.value = currentRoom;
   waitRoomKicker.textContent = "Room " + currentRoom;
   var roomCount = 0;
@@ -1067,7 +1086,7 @@
   }
 
   function syncOverlays() {
-    startOverlay.classList.toggle("hidden", gamePhase !== "start");
+    startOverlay.classList.toggle("hidden", gamePhase !== "menu");
     waitingOverlay.classList.toggle("hidden", gamePhase !== "waiting");
     pauseOverlay.classList.toggle("hidden", gamePhase !== "paused");
     gameOverOverlay.classList.toggle("hidden", gamePhase !== "gameover");
@@ -1085,15 +1104,63 @@
   }
 
   // --- UI Event Wiring ---
-  startBtn.addEventListener("click", function () {
+  // --- PvP room actions -------------------------------------------------
+  function generateRoomCode() {
+    return "duel-" + String(Math.floor(1000 + Math.random() * 9000));
+  }
+
+  // Join (or switch to) a room exactly once, as soon as the socket is ready.
+  function joinRoom(code) {
     unlockAudio();
-    if (pvpEnabled && isConnected && roomCount < 2 && mySlot !== 0) {
-      gamePhase = "waiting";
-      waitRoomKicker.textContent = "Room " + currentRoom;
-      syncOverlays();
+    code = sanitizeRoomCode(code);
+    if (!code) {
+      showToast("Enter a room code first.");
       return;
     }
+    if (!pvpEnabled) {
+      setStatus("error", "No PvP server configured — Single Player");
+      showToast("No PvP server configured (Single Player AI active).");
+      return;
+    }
+    currentRoom = code;
+    roomInput.value = code;
+    if (menuRoomInput) menuRoomInput.value = code;
+    waitRoomKicker.textContent = "Room " + code;
+    if (socket && isConnected) {
+      socket.emit("join", { room: code, name: "Player" });
+      setStatus("connecting", "Joining Room " + code + "...");
+      return;
+    }
+    pendingJoin = code;
+    setStatus("connecting", "Connecting to PvP server...");
+    loadSocketIOLibraryAndConnect();
+  }
+
+  function enterSolo() {
+    unlockAudio();
+    if (socket) {
+      try { socket.disconnect(); } catch (e) { /* ignore */ }
+      socket = null;
+      isConnected = false;
+    }
+    pendingJoin = null;
+    setStatus("offline", "Offline / Single Player");
     resetMatch(true);
+  }
+
+  soloBtn.addEventListener("click", enterSolo);
+
+  createBtn.addEventListener("click", function () {
+    var code = generateRoomCode();
+    createdRoom.textContent = "Room code: " + code + " — share it with Device 2 to duel.";
+    createdRoom.classList.remove("hidden");
+    joinRoom(code);
+  });
+
+  menuJoinForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    joinRoom(menuRoomInput.value);
+    menuRoomInput.blur();
   });
 
   resumeBtn.addEventListener("click", function () {
@@ -1143,21 +1210,7 @@
 
   roomForm.addEventListener("submit", function (e) {
     e.preventDefault();
-    unlockAudio();
-    var code = sanitizeRoomCode(roomInput.value) || currentRoom;
-    roomInput.value = code;
-
-    if (!pvpEnabled) {
-      showToast("No PvP server configured (Single Player AI active).");
-      return;
-    }
-    if (!socket || !isConnected) {
-      showToast("Still connecting to PvP server...");
-      return;
-    }
-    currentRoom = code;
-    socket.emit("join", { room: currentRoom, name: "Player" });
-    setStatus("connecting", "Joining Room " + currentRoom + "...");
+    joinRoom(roomInput.value);
     roomInput.blur();
   });
 
@@ -1176,9 +1229,9 @@
     } else if (k === "p" || k === "P") {
       e.preventDefault();
       togglePause();
-    } else if ((k === "Enter" || k === " ") && gamePhase === "start") {
+    } else if ((k === "Enter" || k === " ") && gamePhase === "menu") {
       e.preventDefault();
-      startBtn.click();
+      soloBtn.click();
     } else if ((k === "Enter" || k === " ") && gamePhase === "gameover") {
       e.preventDefault();
       playAgainBtn.click();
@@ -1259,7 +1312,9 @@
 
     socket.on("connect", function () {
       isConnected = true;
-      currentRoom = sanitizeRoomCode(roomInput.value) || currentRoom;
+      // Emit the queued join exactly once; reconnects re-join the current room.
+      currentRoom = pendingJoin || sanitizeRoomCode(roomInput.value) || currentRoom;
+      pendingJoin = null;
       socket.emit("join", { room: currentRoom, name: "Player" });
       setStatus("connecting", "Joining Room " + currentRoom + "...");
     });
@@ -1325,7 +1380,7 @@
         roomInput.value = currentRoom;
       }
       updateConnectedStatus();
-      if (roomCount >= 2 && (gamePhase === "waiting" || gamePhase === "start")) {
+      if (roomCount >= 2 && (gamePhase === "waiting" || gamePhase === "menu")) {
         resetMatch(true);
       }
     });
@@ -1436,6 +1491,14 @@
   }
 
   function loadSocketIOLibraryAndConnect() {
+    if (socket) {
+      if (isConnected && pendingJoin) {
+        var code = pendingJoin;
+        pendingJoin = null;
+        socket.emit("join", { room: code, name: "Player" });
+      }
+      return;
+    }
     setStatus("connecting", "Loading PvP Client...");
     modeKicker.textContent = "Online PvP Arena";
     var script = document.createElement("script");
@@ -1486,7 +1549,7 @@
       desiredY = WORLD_H * 0.5 + (state.puckY - WORLD_H * 0.5) * 0.3;
     }
 
-    var aiSpeed = gamePhase === "start" ? 410 : 395 + Math.min(state.score1, 6) * 14;
+    var aiSpeed = gamePhase === "menu" ? 410 : 395 + Math.min(state.score1, 6) * 14;
     var diff = desiredY - currentY;
     var maxStep = aiSpeed * dt;
     var nextY = currentY + (Math.abs(diff) <= maxStep ? diff : Math.sign(diff) * maxStep);
@@ -1559,7 +1622,7 @@
     state.p2PrevY = state.p2Y;
 
     // Update paddles based on role / mode
-    if (gamePhase === "start") {
+    if (gamePhase === "menu") {
       state.p1Y = updateAIPaddle(state.p1Y, true, dt);
       state.p2Y = updateAIPaddle(state.p2Y, false, dt);
     } else if (gamePhase === "playing") {
@@ -1864,7 +1927,7 @@
     ctx.stroke();
 
     // Big Arcade Court Scoreboard
-    if (gamePhase !== "start") {
+    if (gamePhase !== "menu") {
       ctx.font = "900 108px ui-sans-serif, system-ui, -apple-system, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -2050,7 +2113,7 @@
     lastTime = now;
     if (dt > 0.05) dt = 0.05; // clamp tab-switch spikes
 
-    if (gamePhase === "playing" || gamePhase === "start") {
+    if (gamePhase === "playing" || gamePhase === "menu") {
       stepSimulation(dt);
     }
     updateEffects(dt);
@@ -2060,14 +2123,26 @@
   }
 
   // --- Bootstrap ---
-  gamePhase = "start";
+  gamePhase = "menu";
   syncOverlays();
   prepareServe(Math.random() < 0.5 ? -1 : 1, 0.25);
 
-  if (pvpEnabled) {
-    loadSocketIOLibraryAndConnect();
-  } else {
+  // No auto-connect / auto-join on load: the Main Menu decides.
+  if (!pvpEnabled) {
     setStatus("offline", "Offline / Single Player");
+    createBtn.disabled = true;
+    menuJoinBtn.disabled = true;
+    document.getElementById("joinBtn").disabled = true;
+  } else {
+    // A ?room= / #room= forwarded by the play page prefills the join field.
+    try {
+      var forwarded = new URLSearchParams(window.location.search).get("room") || "";
+      if (!forwarded && window.location.hash) {
+        var fm = window.location.hash.replace(/^#/, "").match(/(?:^|&)room=([^&]*)/);
+        if (fm) forwarded = decodeURIComponent(fm[1]);
+      }
+      if (forwarded) menuRoomInput.value = currentRoom;
+    } catch (e) { /* ignore */ }
   }
 
   requestAnimationFrame(frame);
