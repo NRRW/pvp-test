@@ -674,16 +674,21 @@
   var muted = false;
 
   function unlockAudio() {
-    if (muted) return;
-    if (!audioCtx) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
-        audioCtx = new AC();
+    try {
+      if (muted) return;
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          audioCtx = new AC();
+        }
       }
-    }
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume().catch(function () {});
-    }
+      if (audioCtx && audioCtx.state === "suspended") {
+        var resumeResult = audioCtx.resume();
+        if (resumeResult && typeof resumeResult.catch === "function") {
+          resumeResult.catch(function () {});
+        }
+      }
+    } catch (e) { /* audio unlock must never break a Join Room click */ }
   }
 
   function updateMuteIcon() {
@@ -803,7 +808,28 @@
   var pvpEnabled = Boolean(window.__PVP_SERVER__);
   var socket = null;
   var mySlot = 1; // 1 = P1 Left, 2 = P2 Right, 0 = Spectator
-  var currentRoom = "arena-1";
+
+  // Room codes: ?room= / #room= forwarded by the play page wins; otherwise
+  // each tab gets its own random room instead of colliding on "arena-1".
+  function sanitizeRoomCode(code) {
+    return String(code || "").trim().replace(/\s+/g, "-").slice(0, 16);
+  }
+  function initialRoom() {
+    var code = "";
+    try {
+      code = new URLSearchParams(window.location.search).get("room") || "";
+    } catch (e) { /* URLSearchParams unavailable */ }
+    if (!code && window.location.hash) {
+      var m = window.location.hash.replace(/^#/, "").match(/(?:^|&)room=([^&]*)/);
+      if (m) {
+        try { code = decodeURIComponent(m[1]); } catch (e2) { code = m[1]; }
+      }
+    }
+    return sanitizeRoomCode(code) || ("arena-" + Math.random().toString(36).slice(2, 6));
+  }
+  var currentRoom = initialRoom();
+  roomInput.value = currentRoom;
+  waitRoomKicker.textContent = "Room " + currentRoom;
   var roomCount = 0;
   var isConnected = false;
 
@@ -1118,8 +1144,7 @@
   roomForm.addEventListener("submit", function (e) {
     e.preventDefault();
     unlockAudio();
-    var code = (roomInput.value || "arena-1").trim().replace(/\s+/g, "-").slice(0, 16);
-    if (!code) code = "arena-1";
+    var code = sanitizeRoomCode(roomInput.value) || currentRoom;
     roomInput.value = code;
 
     if (!pvpEnabled) {
@@ -1234,7 +1259,7 @@
 
     socket.on("connect", function () {
       isConnected = true;
-      currentRoom = (roomInput.value || "arena-1").trim() || "arena-1";
+      currentRoom = sanitizeRoomCode(roomInput.value) || currentRoom;
       socket.emit("join", { room: currentRoom, name: "Player" });
       setStatus("connecting", "Joining Room " + currentRoom + "...");
     });
@@ -1251,7 +1276,9 @@
 
     socket.on("joined", function (payload) {
       payload = payload || {};
-      mySlot = typeof payload.player === "number" ? payload.player : 0;
+      mySlot = (payload.player && typeof payload.player.slot === "number")
+        ? payload.player.slot
+        : (typeof payload.player === "number" ? payload.player : 0);
       roomCount = typeof payload.count === "number" ? payload.count : 1;
       if (payload.room) {
         currentRoom = payload.room;
